@@ -1,0 +1,84 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+    http = {
+      source  = "hashicorp/http"
+      version = "~> 3.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+}
+
+# Módulo de Almacenamiento (S3)
+module "storage" {
+  source       = "./modules/storage"
+  project_name = var.project_name
+  environment  = var.environment
+}
+
+# Módulo de Base de Datos (DynamoDB)
+module "database" {
+  source       = "./modules/database"
+  project_name = var.project_name
+  environment  = var.environment
+}
+
+# Módulo de IoT Core
+module "iot" {
+  source       = "./modules/iot"
+  project_name = var.project_name
+  environment  = var.environment
+
+  # Variables inyectadas desde data sources globales
+  lab_role_arn = data.aws_iam_role.lab_role.arn
+  account_id   = data.aws_caller_identity.current.account_id
+  region       = data.aws_region.current.name
+
+  # iot_endpoint: Es la URL única (Endpoint ATS) asignada por AWS a tu cuenta y región para IoT Core.
+  # Es indispensable inyectarla a Mosquitto (en su archivo mosquitto.conf) para que el Bridge sepa 
+  # exactamente a qué dirección de servidor de Amazon debe conectarse y enviar los mensajes MQTT.
+  iot_endpoint = data.aws_iot_endpoint.iot_endpoint.endpoint_address
+  root_ca_pem  = data.http.root_ca.response_body
+
+  # Variables inyectadas desde outputs de otros módulos
+  sensor_bucket_name = module.storage.sensor_bucket_name
+  sensor_table_name  = module.database.sensor_table_name
+}
+
+
+# Modulo de Lambda para actualizar el catálogo de sensores
+module "lambda" {
+
+  source = "./modules/lambda"
+
+  lab_role_arn = data.aws_iam_role.lab_role.arn
+
+  sensors_table_name = module.database.sensors_table_name
+  sensor_stream_arn  = module.database.sensor_stream_arn
+
+  sensor_bucket_name = module.storage.sensor_bucket_name
+  sensor_bucket_arn  = module.storage.sensor_bucket_arn
+
+
+  postgres_endpoint = module.postgres.endpoint
+  postgres_database = module.postgres.database_name
+  postgres_username = module.postgres.username
+
+  postgres_password = "Password123!"
+}
+
+# Módulo de RDS para PostgreSQL
+module "postgres" {
+  source = "./modules/postgres"
+
+  subnet_a = "subnet-03e326867a44355f7"
+  subnet_b = "subnet-0bebc93e2815a0f6d"
+
+  db_password = "Password123!"
+}
