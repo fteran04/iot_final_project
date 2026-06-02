@@ -1,13 +1,19 @@
 from fastapi import FastAPI, HTTPException
 
+
 from models import SensorCreate
 from services.dynamodb import (
     get_all_sensors,
     get_sensor,
     create_sensor,
     delete_sensor,
-    get_sensor_data
+    get_sensor_data,
+    get_sensor_current,
+    get_sensor_recent
 )
+
+from services.postgres import get_sensor_history
+
 # source venv/bin/activate
 # uvicorn main:app --reload
 
@@ -87,3 +93,31 @@ def remove_sensor(sensor_id: str):
 def sensor_history(sensor_id: str):
 
     return get_sensor_data(sensor_id)
+
+
+### Obtiene el dato en tiempo real consultando DynamoDB.
+@app.get("/sensor/{sensor_id}/current")
+def sensor_current(sensor_id: str):
+
+    data = get_sensor_current(sensor_id)
+
+    if not data:
+        raise HTTPException(
+            status_code=404,
+            detail="No data found for sensor"
+        )
+
+    return data
+
+### Obtiene los últimos 10 eventos consultando DynamoDB.
+@app.get("/sensor/{sensor_id}/recent")
+def sensor_recent(sensor_id: str):
+
+    return get_sensor_recent(sensor_id)
+
+
+### Consulta el histórico completo en PostgreSQL.
+@app.get("/sensor/{sensor_id}/history")
+def history(sensor_id: str):
+
+    return get_sensor_history(sensor_id)

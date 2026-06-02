@@ -47,3 +47,29 @@ def get_sensor_data(sensor_id: str):
     )
 
     return response.get("Items", [])
+
+def get_sensor_current(sensor_id: str):
+
+    response = sensor_data_table.query(
+        KeyConditionExpression=Key("sensor_id").eq(sensor_id),
+        ScanIndexForward=False,
+        Limit=1
+    )
+
+    items = response.get("Items", [])
+
+    if not items:
+        return None
+
+    return items[0]
+
+
+def get_sensor_recent(sensor_id: str):
+
+    response = sensor_data_table.query(
+        KeyConditionExpression=Key("sensor_id").eq(sensor_id),
+        ScanIndexForward=False,
+        Limit=10
+    )
+
+    return response.get("Items", [])
