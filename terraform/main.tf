@@ -77,8 +77,50 @@ module "lambda" {
 module "postgres" {
   source = "./modules/postgres"
 
-  subnet_a = "subnet-03e326867a44355f7"
-  subnet_b = "subnet-0bebc93e2815a0f6d"
+  subnet_a = "subnet-005fc6abf08047dc3"
+  subnet_b = "subnet-0ecaa869547b671d2"
 
   db_password = "Password123!"
 }
+
+
+# Módulo de ECS para desplegar la API y el Worker
+module "ecs" {
+
+  source = "./modules/ecs"
+
+  project_name = var.project_name
+  environment  = var.environment
+
+  vpc_id             = module.networking.vpc_id
+  subnet_ids         = module.networking.subnet_ids
+  ecs_sg_id          = module.networking.ecs_sg_id
+  target_group_arn   = module.networking.target_group_arn
+  ecr_repository_url = module.ecr.repository_url
+
+  lab_role_arn = data.aws_iam_role.lab_role.arn
+
+  postgres_endpoint = module.postgres.endpoint
+  postgres_database = module.postgres.database_name
+  postgres_username = module.postgres.username
+  postgres_password = "Password123!"
+
+  sensors_table_name     = module.database.sensors_table_name
+  sensor_data_table_name = module.database.sensor_data_table_name
+}
+
+
+# Módulo de Networking (VPC, Subnets, Security Groups)
+module "networking" {
+  source       = "./modules/networking"
+  project_name = var.project_name
+  environment  = var.environment
+}
+
+# Módulo de ECR para almacenar las imágenes de Docker
+module "ecr" {
+  source       = "./modules/ecr"
+  project_name = var.project_name
+  environment  = var.environment
+}
+

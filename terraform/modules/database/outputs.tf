@@ -15,3 +15,10 @@ output "sensor_stream_arn" {
   value       = aws_dynamodb_table.sensor_data.stream_arn
   description = "ARN del DynamoDB Stream de SensorData"
 }
+
+
+output "sensor_data_table_name" {
+  value       = aws_dynamodb_table.sensor_data.name
+  description = "Nombre de la tabla DynamoDB SensorData"
+}
+

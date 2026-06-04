@@ -1,10 +1,19 @@
 import psycopg2
 
+### Localmente ###
+# DB_HOST = "iot-postgres.cy60tnifmdu3.us-east-1.rds.amazonaws.com"
+# DB_NAME = "iot"
+# DB_USER = "postgres"
+# DB_PASSWORD = "Password123!"
 
-DB_HOST = "iot-postgres.civzzjhxosnc.us-east-1.rds.amazonaws.com"
-DB_NAME = "iot"
-DB_USER = "postgres"
-DB_PASSWORD = "TU_PASSWORD"
+
+### ECS ###
+import os
+
+DB_HOST = os.environ["DB_HOST"]
+DB_NAME = os.environ["DB_NAME"]
+DB_USER = os.environ["DB_USER"]
+DB_PASSWORD = os.environ["DB_PASSWORD"]
 
 
 def get_connection():

@@ -1,12 +1,33 @@
+import os
 import boto3
 from boto3.dynamodb.conditions import Key
 
-TABLE_NAME = "Sensors-lab"
 
-dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
-table = dynamodb.Table(TABLE_NAME)
+### Variables de entorno para ECS ###
+AWS_REGION = os.environ["AWS_REGION"]
 
-sensor_data_table = dynamodb.Table("SensorData-lab")
+SENSORS_TABLE = os.environ["SENSORS_TABLE"]
+SENSOR_DATA_TABLE = os.environ["SENSOR_DATA_TABLE"]
+
+dynamodb = boto3.resource(
+    "dynamodb",
+    region_name=AWS_REGION
+)
+
+table = dynamodb.Table(SENSORS_TABLE)
+
+sensor_data_table = dynamodb.Table(
+    SENSOR_DATA_TABLE
+)
+
+
+### local ###
+# TABLE_NAME = "Sensors-lab"
+
+# dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
+# table = dynamodb.Table(TABLE_NAME)
+
+# sensor_data_table = dynamodb.Table("SensorData-lab")
 
 
 def get_all_sensors():

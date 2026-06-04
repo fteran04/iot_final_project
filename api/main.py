@@ -30,6 +30,13 @@ def root():
     }
 
 
+### Health que el ALB va a necesitar ###
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+### Listar todos los sensores registrados ###
 @app.get("/sensors")
 def list_sensors():
     return get_all_sensors()
@@ -119,5 +126,4 @@ def sensor_recent(sensor_id: str):
 ### Consulta el histórico completo en PostgreSQL.
 @app.get("/sensor/{sensor_id}/history")
 def history(sensor_id: str):
-
     return get_sensor_history(sensor_id)
