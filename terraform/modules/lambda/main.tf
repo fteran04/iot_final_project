@@ -88,3 +88,85 @@ resource "aws_s3_bucket_notification" "sensor_upload" {
     aws_lambda_permission.allow_s3
   ]
 }
+
+
+
+# Lambda que recibe alertas desde IoT Core
+resource "aws_lambda_function" "alert_producer" {
+
+  function_name = "alert-producer"
+
+  filename = "${path.root}/lambda/alert_producer.zip"
+
+  source_code_hash = filebase64sha256(
+    "${path.root}/lambda/alert_producer.zip"
+  )
+
+  runtime = "python3.12"
+
+  handler = "lambda_function.lambda_handler"
+
+  role = var.lab_role_arn
+
+  timeout = 30
+
+  environment {
+    variables = {
+      QUEUE_URL = var.queue_url
+    }
+  }
+}
+
+
+# resource "aws_iam_role_policy" "alert_producer_sqs" {
+
+#   name = "alert-producer-sqs"
+
+#   role = replace(var.lab_role_arn, "arn:aws:iam::793805163219:role/", "")
+
+#   policy = jsonencode({
+#     Version = "2012-10-17"
+
+#     Statement = [
+#       {
+#         Effect = "Allow"
+
+#         Action = [
+#           "sqs:SendMessage"
+#         ]
+
+#         Resource = var.queue_arn
+#       }
+#     ]
+#   })
+# }
+
+# Lambda que consume alertas desde SQS y las procesa 
+resource "aws_lambda_function" "alert_consumer" {
+
+  function_name = "alert-consumer"
+
+  filename = "${path.root}/lambda/alert_consumer.zip"
+
+  source_code_hash = filebase64sha256(
+    "${path.root}/lambda/alert_consumer.zip"
+  )
+
+  runtime = "python3.12"
+
+  handler = "lambda_function.lambda_handler"
+
+  role = var.lab_role_arn
+
+  timeout = 30
+}
+
+# Mapeo de la cola de alertas a la función Lambda de consumo
+resource "aws_lambda_event_source_mapping" "alerts_queue" {
+
+  event_source_arn = var.queue_arn
+
+  function_name = aws_lambda_function.alert_consumer.arn
+
+  batch_size = 1
+}

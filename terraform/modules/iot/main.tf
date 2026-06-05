@@ -157,3 +157,34 @@ resource "aws_iot_topic_rule" "s3_rule" {
     role_arn    = var.lab_role_arn
   }
 }
+
+
+# Regla de alerta por temperatura alta
+resource "aws_iot_topic_rule" "temperature_alert_rule" {
+
+  name = "TemperatureAlertRule_${var.environment}"
+
+  description = "Dispara Lambda cuando la temperatura supera 35"
+
+  enabled = true
+
+  sql = "SELECT * FROM 'lab/sensors/data' WHERE sensor_type = 'temperature' AND value > 35"
+
+  sql_version = "2016-03-23"
+
+  lambda {
+    function_arn = var.alert_lambda_arn
+  }
+}
+
+
+resource "aws_lambda_permission" "allow_iot_alerts" {
+
+  statement_id = "AllowIoTInvokeAlertProducer"
+
+  action = "lambda:InvokeFunction"
+
+  function_name = var.alert_lambda_arn
+
+  principal = "iot.amazonaws.com"
+}

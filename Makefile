@@ -1,13 +1,18 @@
 .PHONY: aws-up aws-down local-up local-down logs clean
 
-# --- Comandos AWS (Terraform) ---
+# --- Comandos AWS (Terraform) yyyy  despliegue de la API en ECS ---
 
 aws-up:
-	@echo "Desplegando infraestructura en AWS IoT Core, DynamoDB y S3..."
+	@echo "Desplegando infraestructura en AWS..."
 	mkdir -p edge_gateway/certs
-	cd terraform && terraform init && terraform apply -auto-approve
-	@echo "Infraestructura desplegada. Certificados y mosquitto.conf han sido generados."
+	cd terraform && terraform init
+	cd terraform && terraform apply -auto-approve
 
+	@echo "Desplegando API en ECS..."
+	chmod +x terraform/build_and_deploy.sh
+	./terraform/build_and_deploy.sh
+
+	@echo "Infraestructura y API desplegadas correctamente."
 aws-down:
 	@echo "Destruyendo infraestructura en AWS..."
 	cd terraform && terraform destroy -auto-approve

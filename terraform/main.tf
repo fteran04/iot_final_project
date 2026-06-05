@@ -49,6 +49,10 @@ module "iot" {
   # Variables inyectadas desde outputs de otros módulos
   sensor_bucket_name = module.storage.sensor_bucket_name
   sensor_table_name  = module.database.sensor_table_name
+
+  # ARN de la función Lambda que se encargará de procesar los mensajes MQTT y actualizar el catálogo de sensores en DynamoDB.
+  alert_lambda_arn = module.lambda.alert_producer_arn
+
 }
 
 
@@ -71,6 +75,10 @@ module "lambda" {
   postgres_username = module.postgres.username
 
   postgres_password = "Password123!"
+
+  queue_url = module.sqs.queue_url
+  queue_arn = module.sqs.queue_arn
+
 }
 
 # Módulo de RDS para PostgreSQL
@@ -124,3 +132,9 @@ module "ecr" {
   environment  = var.environment
 }
 
+
+
+# Módulo de SQS para gestionar las colas de mensajes
+module "sqs" {
+  source = "./modules/sqs"
+}

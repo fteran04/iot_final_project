@@ -17,7 +17,6 @@ from services.postgres import get_sensor_history
 # source venv/bin/activate
 # uvicorn main:app --reload
 
-
 app = FastAPI(
     title="IoT Sensor API"
 )

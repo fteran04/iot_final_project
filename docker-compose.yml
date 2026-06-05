@@ -38,3 +38,18 @@ services:
     depends_on:
       - mosquitto
     restart: unless-stopped
+
+  # Sensor de Presión
+  sensor_presion_01:
+    build:
+      context: ./python_device
+      dockerfile: Dockerfile
+    container_name: sensor-presion-01
+    environment:
+      - MQTT_HOST=mosquitto
+      - CLIENT_ID=sensor-presion-01
+      - SENSOR_TYPE=pressure
+      - INTERVAL=7
+    depends_on:
+      - mosquitto
+    restart: unless-stopped

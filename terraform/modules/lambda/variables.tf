@@ -19,3 +19,9 @@ variable "postgres_database" {}
 variable "postgres_username" {}
 
 variable "postgres_password" {}
+
+
+# Variables para SQS
+variable "queue_url" {}
+
+variable "queue_arn" {}
