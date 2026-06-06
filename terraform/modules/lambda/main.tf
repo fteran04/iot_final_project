@@ -71,6 +71,8 @@ resource "aws_lambda_permission" "allow_s3" {
   source_arn = var.sensor_bucket_arn
 }
 
+
+# Cada vez que aparezca un archivo nuevo en el bucket S3, ejecuta la Lambda
 resource "aws_s3_bucket_notification" "sensor_upload" {
 
   bucket = var.sensor_bucket_name
